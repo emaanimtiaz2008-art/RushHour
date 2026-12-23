@@ -133,3 +133,22 @@ void set_destination()
     destination_row=r;
     destination_col=c;
 }
+void start_game() {
+    make_board();
+    taxi_row = 0;
+    taxi_col = 0;
+    taxi_colour = (taxi_colour == 2) ? random_number(0, 1) : taxi_colour;
+    score = 0;
+    seconds_left = 180;
+    timer_ticks = 0;
+    car_move_ticks = 0;
+    cars_on_board = 3;
+    destination_row = -1;
+    destination_col = -1;
+    place_cars();
+    place_passengers();
+    game_state = 2;
+    message = "find a passenger stand next to them and press SPACE to pick them up";
+
+}
+

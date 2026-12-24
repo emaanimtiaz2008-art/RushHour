@@ -60,4 +60,51 @@ bool car_at(int r,int c)
     }
     return false;
     }
-
+bool passenger_at(int r,int c)
+ {
+    int i;
+    for (i=0;i<passenger_count;i++) {
+        if (passenger_active[i] && !passenger_picked[i] && passenger_row[i] == r && passenger_col[i] == c)
+            return true;
+    }
+    return false;
+}
+void make_board()
+ {
+    int r,c;
+    for (r=0;r<rows;r++) {
+        for (c=0;c<cols;c++) {
+            if (r % 3==0 || c % 3==0 || (r % 3 == 1 && c % 3 == 1))
+                board[r][c] = 1;
+            else
+                board[r][c] = 0;
+        }
+    }
+}
+void random_road_position(int* r, int* c)
+ {
+    do {
+        *r=random_number(0, rows - 1);
+        *c=random_number(0, cols - 1);
+    } while (!is_road(*r, *c));
+}
+void place_passengers() 
+{
+    int i, r, c;
+    passenger_count=random_number(3,5);
+    for (i=0;i<max_passengers;i++) 
+    {
+        passenger_active[i]=0;
+        passenger_picked[i]=0;
+    }
+    for (i=0;i<passenger_count;i++)
+     {
+        do {
+            random_road_position(&r, &c);
+        } while ((r==taxi_row && c==taxi_col) || car_at(r, c) || passenger_at(r, c));
+        passenger_row[i]=r;
+        passenger_col[i]=c;
+        passenger_active[i]=1;
+        passenger_picked[i]=0;
+    }
+}

@@ -217,3 +217,56 @@ void read_leaderboard() {
     file.close();
     cout << "---\n";
 }
+void save_score() {
+    string names[6];
+    int scores[6];
+    int count = 0, i, j;
+    ifstream in_file("highscores.txt");
+    while (count < 5 && in_file >> names[count] >> scores[count])
+        count++;
+    in_file.close();
+    names[count] = player_name;
+    scores[count] = score;
+    count++;
+    for (i = 0; i < count; i++) {
+        for (j = i + 1; j < count; j++) {
+            if (scores[j] > scores[i]) {
+                int temp_score = scores[i];
+                scores[i] = scores[j];
+                scores[j] = temp_score;
+                string temp_name = names[i];
+                names[i] = names[j];
+                names[j] = temp_name;
+            }
+        }
+    }
+    ofstream out_file("highscores.txt");
+    for (i = 0; i < count && i < 5; i++)
+        out_file << names[i] << " " << scores[i] << "\n";
+    out_file.close();
+}
+void finish_game() {
+    if (game_state != 2) return;
+    game_won = (score >= 100);
+    save_score();
+    game_state = 3;
+    if (game_won) message = "YOU WIN you scored 100 or more points";
+    else message = "time is over try again to reach 100 points";
+}
+void move_taxi(int* row, int* col, int dr, int dc) {
+    int new_row = *row + dr;
+    int new_col = *col + dc;
+    if (!is_road(new_row, new_col)) {
+        score -= (taxi_colour == 0) ? 4 : 2;
+        message = "you hit a building points deducted";
+        return;
+    }
+    if (car_at(new_row, new_col)) {
+        score -= (taxi_colour == 0) ? 2 : 3;
+        message = "you hit another car points deducted";
+        return;
+    }
+    *row = new_row;
+    *col = new_col;
+    message = "keep driving";
+}

@@ -187,3 +187,33 @@ void draw_board() {
             DrawRectangle(x, y, 1, cell - 1, colors[GRAY]);
         }
     }
+     if (destination_row >= 0)
+        draw_person(destination_row, destination_col, true);
+    for (i = 0; i < passenger_count; i++) {
+        if (passenger_active[i] && !passenger_picked[i])
+            draw_person(passenger_row[i], passenger_col[i], false);
+    }
+    for (i = 0; i < cars_on_board; i++) {
+        if (other_car_active[i])
+            draw_other_car(other_car_row[i], other_car_col[i], i);
+    }
+    draw_taxi(taxi_row, taxi_col);
+}
+void read_leaderboard() {
+    ifstream file("highscores.txt");
+    string n;
+    int s;
+    cout << "\n TOP SCORES \n";
+    if (!file) {
+        cout << "no scores saved yet\n";
+    } else {
+        int count = 0;
+        while (file >> n >> s && count < 5) {
+            cout << count + 1 << ". " << n << " - " << s << "\n";
+            count++;
+        }
+        if (count == 0) cout << "no scores saved yet\n";
+    }
+    file.close();
+    cout << "---\n";
+}

@@ -151,4 +151,39 @@ void start_game() {
     message = "find a passenger stand next to them and press SPACE to pick them up";
 
 }
-
+void draw_other_car(int r, int c, int index) {
+    int x = board_x + c * cell;
+    int y = board_y + (rows - 1 - r) * cell;
+    float* body = colors[BLUE];
+    if (index % 3 == 1) body = colors[GREEN];
+    if (index % 3 == 2) body = colors[ORANGE];
+    DrawRoundRect(x + 6, y + 7, cell - 12, cell - 14, body, 5);
+    DrawRectangle(x + 11, y + 13, cell - 22, cell - 26, colors[LIGHT_BLUE]);
+    DrawCircle(x + 10, y + 7, 3, colors[BLACK]);
+    DrawCircle(x + cell - 10, y + 7, 3, colors[BLACK]);
+}
+void draw_person(int r, int c, bool destination) {
+    int x = board_x + c * cell + cell / 2;
+    int y = board_y + (rows - 1 - r) * cell + cell / 2;
+    float* colour = destination ? colors[GREEN] : colors[BLACK];
+    DrawCircle(x, y + 7, 5, colour);
+    DrawLine(x, y + 2, x, y - 8, 3, colour);
+    DrawLine(x, y - 2, x - 6, y - 8, 2, colour);
+    DrawLine(x, y - 2, x + 6, y - 8, 2, colour);
+    DrawLine(x, y - 8, x - 5, y - 15, 2, colour);
+    DrawLine(x, y - 8, x + 5, y - 15, 2, colour);
+}
+void draw_board() {
+    int r, c, i;
+    for (r = 0; r < rows; r++) {
+        for (c = 0; c < cols; c++) {
+            int x = board_x + c * cell;
+            int y = board_y + (rows - 1 - r) * cell;
+            if (board[r][c] == 1)
+                DrawRectangle(x, y, cell - 1, cell - 1, colors[WHITE]);
+            else
+                DrawRectangle(x, y, cell - 1, cell - 1, colors[BLACK]);
+            DrawRectangle(x, y, cell - 1, 1, colors[GRAY]);
+            DrawRectangle(x, y, 1, cell - 1, colors[GRAY]);
+        }
+    }

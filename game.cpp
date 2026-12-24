@@ -108,3 +108,28 @@ void place_passengers()
         passenger_picked[i]=0;
     }
 }
+void place_cars() {
+    int i,r,c;
+    for (i=0;i<max_cars;i++) other_car_active[i] = 0;
+    for (i=0;i<cars_on_board;i++) 
+    {
+        do {
+            random_road_position(&r,&c);
+        }
+        while ((r==taxi_row && c==taxi_col) || car_at(r, c) || passenger_at(r, c));
+        other_car_row[i]=r;
+        other_car_col[i]=c;
+        other_car_direction[i]=random_number(0, 3);
+        other_car_active[i]=1;
+    }
+}
+void set_destination() 
+{
+    int r, c;
+    do {
+        random_road_position(&r, &c);
+    }
+    while ((r==taxi_row && c==taxi_col) || car_at(r, c));
+    destination_row=r;
+    destination_col=c;
+}

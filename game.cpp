@@ -292,3 +292,17 @@ void move_other_cars() {
         }
     }
 }
+void check_passenger_collision() {
+    if (passenger_at(taxi_row, taxi_col)) {
+        score -= 5;
+        message = "you hit a person 5 points deducted";
+        int i;
+        for (i = 0; i < passenger_count; i++) {
+            if (passenger_active[i] && !passenger_picked[i] &&
+                passenger_row[i] == taxi_row && passenger_col[i] == taxi_col) {
+                random_road_position(&passenger_row[i], &passenger_col[i]);
+                break;
+            }
+        }
+    }
+}

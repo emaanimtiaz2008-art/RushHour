@@ -335,3 +335,50 @@ void use_spacebar() {
     }
     message = "move next to a waiting passenger, then press space";
 }
+void draw_menu() {
+    glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    draw_text(300, 735, "RUSH HOUR TAXI ", colors[YELLOW]);
+    draw_text(270, 660, "1. view leaderboard", colors[PINK]);
+    draw_text(270, 615, "2. random taxi colour", colors[PURPLE]);
+    draw_text(270, 570, "3. yellow taxi", colors[ORANGE]);
+    draw_text(270, 525, "4. red taxi", colors[RED]);
+    draw_text(270, 455, "after choosing a taxi enter your name", colors[LIGHT_BLUE]);
+    draw_text(270, 405, "arrow keys: drive     SPACE: pick up & drop off", colors[BLUE]);
+    draw_text(270, 355, "deliver passengers and score 100 points in 3 minutes", colors[PINK]);
+    draw_text(270, 305, "press ESC to exit", colors[RED]);
+    if (show_scores) {
+        draw_text(350, 220, "leaderboard is shown in the terminal", colors[GREEN]);
+    }
+    glutSwapBuffers();
+}
+void game_display() {
+    glClearColor(0.12f, 0.12f, 0.14f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    if (game_state == 0) {
+        draw_menu();
+        return;
+    }
+    if (game_state == 1) {
+        draw_text(300, 650, "ENTER YOUR NAME", colors[YELLOW]);
+        draw_text(300, 590, string(player_name), colors[WHITE]);
+        draw_text(300, 520, "press ENTER to start BACKSPACE removes a letter", colors[WHITE]);
+        draw_text(300, 470, "use one word for your name in the leaderboard", colors[LIGHT_BLUE]);
+        glutSwapBuffers();
+        return;
+    }
+    if (game_state == 2 || game_state == 3) {
+        draw_board();
+        draw_text(90, 815, "RUSH HOUR", colors[YELLOW]);
+        draw_text(300, 815, "player: " + string(player_name), colors[WHITE]);
+        draw_text(590, 815, "score: " + Num2Str(score), colors[GREEN]);
+        draw_text(810, 815, "time: " + Num2Str(seconds_left), colors[WHITE]);
+        draw_text(90, 20, message, colors[YELLOW]);
+        draw_text(720, 20, "SPACE = action", colors[WHITE]);
+        if (game_state == 3) {
+            draw_text(350, 420, game_won ? "YOU WIN" : "TIME UP", colors[YELLOW]);
+            draw_text(300, 380, "press ESC to close the game.", colors[WHITE]);
+        }
+    }
+    glutSwapBuffers();
+}

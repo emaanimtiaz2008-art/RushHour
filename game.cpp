@@ -306,3 +306,32 @@ void check_passenger_collision() {
         }
     }
 }
+void use_spacebar() {
+    int i;
+    if (destination_row >= 0) {
+        if (taxi_row == destination_row && taxi_col == destination_col) {
+            score += 10;
+            destination_row = -1;
+            destination_col = -1;
+            message = "passenger delivered! +10 points.";
+            place_passengers();
+            if (score >= 100) finish_game();
+        } else {
+            message = "take the passenger to the green destination first.";
+        }
+        return;
+    }
+    for (i = 0; i < passenger_count; i++) {
+        if (passenger_active[i] && !passenger_picked[i]) {
+            int distance = ABS(taxi_row - passenger_row[i]) +
+                           ABS(taxi_col - passenger_col[i]);
+            if (distance == 1 || distance == 0) {
+                passenger_picked[i] = 1;
+                set_destination();
+                message = "passenger picked up go to the green destination";
+                return;
+            }
+        }
+    }
+    message = "move next to a waiting passenger, then press space";
+}

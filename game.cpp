@@ -382,3 +382,104 @@ void game_display() {
     }
     glutSwapBuffers();
 }
+void non_printable_keys(int key, int x, int y) {
+    if (game_state != 2) return;
+    if (key == GLUT_KEY_LEFT) move_taxi(&taxi_row, &taxi_col, 0, -1);
+    else if (key == GLUT_KEY_RIGHT) move_taxi(&taxi_row, &taxi_col, 0, 1);
+    else if (key == GLUT_KEY_UP) move_taxi(&taxi_row, &taxi_col, -1, 0);
+    else if (key == GLUT_KEY_DOWN) move_taxi(&taxi_row, &taxi_col, 1, 0);
+    check_passenger_collision();
+    glutPostRedisplay();
+}
+void printable_keys(unsigned char key, int x, int y) {
+    if (key == KEY_ESC) exit(0);
+    if (game_state == 0) {
+        if (key == '1') {
+            read_leaderboard();
+            show_scores = true;
+        } else if (key == '2') {
+            taxi_colour = 2;
+            game_state = 1;
+            name_length = 0;
+            player_name[0] = '\0';
+        } else if (key == '3') {
+            taxi_colour = 0;
+            game_state = 1;
+            name_length = 0;
+            player_name[0] = '\0';
+        } else if (key == '4') {
+            taxi_colour = 1;
+            game_state = 1;
+            name_length = 0;
+            player_name[0] = '\0';
+        }
+    } else if (game_state == 1) {
+        if (key == 13 && name_length > 0) {
+            start_game();
+        } else if (key == 8 && name_length > 0) {
+            name_length--;
+            player_name[name_length] = '\0';
+        } else if (key >= 32 && key <= 126 && name_length < 28) {
+            player_name[name_length] = key;
+            name_length++;
+            player_name[name_length] = '\0';
+        }
+    } else if (game_state == 2) {
+        if (key == ' ') use_spacebar();
+    }
+    glutPostRedisplay();
+}
+void Timer(int unused) {
+    if (game_state == 2) {
+        timer_ticks++;
+        car_move_ticks++;
+        if (car_move_ticks >= 5) {
+            move_other_cars();
+            car_move_ticks = 0;
+        }
+        if (timer_ticks >= 10) {
+            seconds_left--;
+            timer_ticks = 0;
+            if (seconds_left <= 0) finish_game();
+        }
+    }
+    glutPostRedisplay();
+    glutTimerFunc(100, Timer, 0);
+}
+void mouse_moved(int x, int y) {
+    glutPostRedisplay();
+}
+void mouse_pressed_and_moved(int x, int y) {
+    glutPostRedisplay();
+}
+void mouse_clicked(int button, int state, int x, int y) {
+    glutPostRedisplay();
+}
+void set_canvas_size(int width, int height) {
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0, width, 0, height, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+}
+int main(int argc, char* argv[]) {
+    int window_width = 1020;
+    int window_height = 840;
+    InitRandomizer();
+    srand((unsigned int)time(0));
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+    glutInitWindowPosition(50, 50);
+    glutInitWindowSize(window_width, window_height);
+    glutCreateWindow("Rush Hour - Taxi Driver");
+    set_canvas_size(window_width, window_height);
+    glutDisplayFunc(game_display);
+    glutSpecialFunc(non_printable_keys);
+    glutKeyboardFunc(printable_keys);
+    glutMouseFunc(mouse_clicked);
+    glutPassiveMotionFunc(mouse_moved);
+    glutMotionFunc(mouse_pressed_and_moved);
+    glutTimerFunc(100, Timer, 0);
+    glutMainLoop();
+    return 0;
+}
